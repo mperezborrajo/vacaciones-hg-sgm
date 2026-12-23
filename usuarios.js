@@ -23,5 +23,6 @@ window.USUARIOS=[
   {n:'Alejandra Perez Rodriguez',g:'Finanzas',i:'u4d38920e11474d1fa0fb',h:'75f8dcabd3c8830cc34fe48fa24ad7fbade5a7d64f97da77392a459635f30987'},
   {n:'Lidia Rodriguez Diaz',g:'Finanzas',i:'u71e3b5d9f0cf1c2c6c9c',h:'30f8a26fe03d6b80a3ace20690aec9b953907ed9cad2dff0222f47006274d73f'},
   {n:'Paulo Jorge Pereira Bragança',g:'Camión',i:'u70aea7d232651b09d5e5',h:'0496d5972c348017b92f3f7943004c87f08cea9ca992570db6973c93ad03fec2'},
-  {n:'Luis Miguel Amorim Alves',g:'Camión',i:'u0c64f2acc7882e83eab9',h:'819242ed259f2d0305bbbcf9296c4737bde6f824dce40eda01e09e58763b5f58'}
+  {n:'Luis Miguel Amorim Alves',g:'Camión',i:'u0c64f2acc7882e83eab9',h:'819242ed259f2d0305bbbcf9296c4737bde6f824dce40eda01e09e58763b5f58'},
+  {n:'Miguel Pérez Borrajo',g:'Dirección',i:'u28e2f92ddc7a6564ac2f',h:'9db5e031e9cd3ae1ae7b27ce7f5cb1f99ee160f2ea94ec9fe16d2f3f4b1093c3'}
 ];
