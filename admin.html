@@ -55,7 +55,7 @@ ul{margin:4px 0;padding-left:18px}
 <body>
 <header><img src="logo_hg.png" alt="HG"><img src="logo_sgm.png" alt="SGM"><h1>Planificación de vacaciones <span id="anioT"></span> · Admin</h1><a href="index.html">Formulario</a></header>
 <main>
-<div id="vLogin" class="card"><b>Clave de administración</b><br><br><input id="clave" type="password"><br><br><button id="btnEntrar">Entrar</button><div id="errL" class="warn"></div></div>
+<div id="vLogin" class="card"><b>Clave de administración</b><br><br><input id="clave" type="password" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><br><br><button id="btnEntrar">Entrar</button><div id="errL" class="warn"></div></div>
 
 <div id="vAdmin" class="hide">
   <div id="estado" class="estado"></div>
@@ -191,7 +191,7 @@ $('btnCierre').onclick=async()=>{
 
 $('btnEntrar').onclick=async()=>{
   $('errL').textContent='Comprobando…';
-  if(await pbkdf2($('clave').value,'hgsgm-vac-admin')!==C.ADMIN_HUELLA){$('errL').textContent='Clave incorrecta.';return}
+  if(await pbkdf2($('clave').value.trim().toLowerCase(),'hgsgm-vac-admin')!==C.ADMIN_HUELLA){$('errL').textContent='Clave incorrecta.';return}
   $('errL').textContent='';
   try{await recargar();$('vLogin').classList.add('hide');$('vAdmin').classList.remove('hide')}catch(e){$('errL').textContent='No se pudo leer: '+e.message}};
 $('clave').onkeydown=e=>{if(e.key==='Enter')$('btnEntrar').click()};
