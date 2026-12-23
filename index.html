@@ -109,7 +109,7 @@ const solapa=(a1,a2,b1,b2)=>a1<=b2&&b1<=a2;
 const P16=lunes(`${ANIO}-05-31`,suma(`${ANIO}-10-05`,-15));     // último inicio: 20 sep (acaba mar 5 oct)
 // Semana Santa 2027 (lunes 22 a domingo 28 de marzo): bloqueada, no se puede elegir ningún día de esa semana
 const SS=[`${ANIO}-03-22`,`${ANIO}-03-28`];
-const enSS=s=>solapa(s,suma(s,7),SS[0],SS[1]);
+const enSS=s=>solapa(s,suma(s,6),SS[0],SS[1]); // el bloque que empieza el 15 mar (acaba lun 22) es válido
 const PA=lunes(`${ANIO}-01-11`,suma(`${ANIO}-04-26`,-7));        // 8 días: acaba como mucho el 26 abril
 const PB=lunes(`${ANIO}-10-04`,suma(`${ANIO}-11-29`,-7));        // acaba como mucho el 29 nov
 const r16=s=>[s,suma(s,15)], r8=s=>[s,suma(s,7)];
