@@ -16,7 +16,7 @@ window.USUARIOS=[
   {n:'Sidy Traore',g:'Mesa',i:'u5212a2e8a13bee7b6eaa',h:'78b382f1a21d6abfa39bd1a03abf0607e203a5c9c252db630e8e8964896536e1'},
   {n:'Yolanda Gonzalez Alvarez',g:'Finanzas',i:'u532bf7d0799ced99ce64',h:'e3f7ac3bfc0d0d3afd4dc56e4e6d8ba14364a3e23ac67daeb4afada7b3c5d6b7'},
   {n:'Tatiana Marquez Marinho',g:'Mesa',i:'u7660e08163ebb35f178e',h:'fdf99a5539ead3b3002fd2ed316b7826296496244a1420ea459574c314bf21fe'},
-  {n:'Antonio Jose Fernandez Cabaña',g:'Tarde',i:'ufa3e8c8eb2c16e3a7904',h:'1dcf54043a79a7c60428d1f4a762976dacf7c13d99e21af274b4134b4648a13a'},
+  {n:'Antonio Jose Fernandez Cabaña',g:'Carga',i:'ufa3e8c8eb2c16e3a7904',h:'1dcf54043a79a7c60428d1f4a762976dacf7c13d99e21af274b4134b4648a13a'},
   {n:'Siham Aziam',g:'Tarde',i:'uac81157d980f8a329223',h:'666cc27379eb65833bcccfe58ad8c129993d58b931c5c9524fa4c934c74a2480'},
   {n:'Paula Rodriguez Barrio',g:'Comodín',i:'ubd0f57e32dad0ef0003a',h:'619c73faa70ad43c56d80a4af9bd518c06c75bf13faeed746a92e8632f255cd7'},
   {n:'Cristina Campos Feijoo',g:'Tarde',i:'ub2cbb39d707123a8c8e2',h:'9791a5e5e014636963e62332846c58369b090f2f003a5a018520e58cdc5e27e5'},
