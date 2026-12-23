@@ -43,6 +43,12 @@ td.mal{background:var(--r)!important;color:#fff}
 .mod .card{margin:0;width:100%;max-width:440px;max-height:92vh;overflow:auto}
 label{display:block;font-weight:600;margin:8px 0 3px}
 ul{margin:4px 0;padding-left:18px}
+.prog{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.prog div{background:#fff;border:1px solid var(--b);border-radius:8px;padding:6px 10px;min-width:118px;font-size:13px}
+.prog b{display:block;font-size:16px}
+.prog .bar{display:block;height:6px;background:#e3e8e3;border-radius:3px;margin-top:4px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--v)}
+.prog .tot{border-color:var(--v)}
 .warn{color:var(--r);font-weight:600}
 </style>
 </head>
@@ -53,6 +59,7 @@ ul{margin:4px 0;padding-left:18px}
 
 <div id="vAdmin" class="hide">
   <div id="estado" class="estado"></div>
+  <div id="prog" class="prog"></div>
   <div class="leyenda">
     <span><i class="sq c16"></i>16 días</span><span><i class="sq c8"></i>8 días</span><span><i class="sq cx"></i>16 y 8 solapados</span>
     <span><i class="dot"></i>coincide con alguien del mismo grupo</span><span><b style="color:var(--r)">Rojo abajo</b> = más de 2 personas con la semana completa</span>
@@ -135,6 +142,9 @@ function pintar(){
     h+='</tr>'});
   h+='</tbody><tfoot><tr><td class="nom">Semanas completas (máx. 2)</td>'+cnt.map(c=>`<td class="${c>2?'mal':''}">${c||''}</td>`).join('')+'</tr></tfoot>';
   $('tabla').innerHTML=h;
+  const gs={};PERS.forEach(p=>{const g=gs[norm(p.g)]=gs[norm(p.g)]||{n:p.g,t:0,s:0};g.t++;if(p.m)g.s++});
+  const box=(n,s,t,c)=>`<div class="${c||''}">${n}<b>${s} de ${t}</b><span class="bar"><i style="width:${t?100*s/t:0}%"></i></span></div>`;
+  $('prog').innerHTML=box('TOTAL',PERS.filter(p=>p.m).length,PERS.length,'tot')+Object.values(gs).map(g=>box(g.n,g.s,g.t)).join('');
   const av=avisos.map(a=>'Mismo grupo coincide: '+a);
   cnt.forEach((c,i)=>{if(c>2)av.push(`Semana del ${fmt(SEMANAS[i])}: ${c} personas con la semana completa (máximo 2)`)});
   $('avisos').innerHTML=av.length?av.map(a=>`<li class="warn">${a}</li>`).join(''):'<li>Sin conflictos.</li>';
