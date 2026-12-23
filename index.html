@@ -168,7 +168,7 @@ async function abrir(){
   pintar16(mia?mia.d16:'');pintar8(mia);
   $('chkEsp').checked=!!(mia&&mia.especial);$('nota').value=mia?.nota||'';$('e1').value=mia?.e1||'';$('e2').value=mia?.e2||'';$('boxEsp').classList.toggle('hide',!$('chkEsp').checked);
   if(cerrado){$('btnGuardar').disabled=true;$('btnGuardar').textContent='Planificación cerrada';$('errForm').textContent='La planificación está cerrada: ya no se pueden cambiar las solicitudes. La empresa fija las fechas.';$('errForm').classList.remove('hide')}
-  else{$('btnGuardar').disabled=false;$('btnGuardar').textContent='Enviar solicitud'}
+  else{$('btnGuardar').disabled=false;aEnviar()}
   const p=$('previa');
   if(mia){p.innerHTML='Ya tienes una solicitud enviada. Puedes cambiarla y volver a enviarla.'+resumen(mia);p.classList.remove('hide')}else p.classList.add('hide');
 }
@@ -191,7 +191,12 @@ function pintar8(m){
 $('sel16').onchange=fin16;
 $('chkEsp').onchange=()=>$('boxEsp').classList.toggle('hide',!$('chkEsp').checked);
 
+let enviado=false;
+const aEnviar=()=>{enviado=false;$('btnGuardar').textContent='Enviar solicitud'};
+['sel16','selA','selB','e1','e2','nota','chkEsp'].forEach(i=>$(i).addEventListener('change',()=>{if(enviado)aEnviar()}));
+$('salir').addEventListener('click',()=>{enviado=false});
 $('btnGuardar').onclick=async()=>{
+  if(enviado){$('salir').click();return}
   const e=$('errForm'),ok=$('okForm');e.classList.add('hide');ok.classList.add('hide');
   const d16=$('sel16').value,a8=$('selA').value||null,b8=$('selB').value||null,esp=$('chkEsp').checked,nota=$('nota').value.trim();
   const fallo=m=>{e.textContent=m;e.classList.remove('hide');e.scrollIntoView({behavior:'smooth',block:'center'})};
@@ -213,6 +218,7 @@ $('btnGuardar').onclick=async()=>{
     todas=await leerTodo();
     ok.innerHTML=`<div style="font-size:18px;font-weight:700">¡Gracias, ${yo.n.split(' ')[0]}! ✔</div>Hemos recibido tu solicitud. La empresa revisará las fechas y te confirmará la planificación. Si quieres cambiar algo, puedes volver a entrar y enviarla otra vez mientras la planificación esté abierta.`+resumen(fila);ok.classList.remove('hide');ok.scrollIntoView({behavior:'smooth',block:'center'});
     $('previa').classList.add('hide');pintar16(d16);
+    enviado=true;$('btnGuardar').textContent='Salir';
   }catch(x){fallo('No se pudo enviar. Inténtalo de nuevo ('+x.message+').')}
 };
 </script>
