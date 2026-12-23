@@ -46,7 +46,6 @@ td:first-child{color:#566;width:44%}
 
 <section id="vLogin" class="card">
   <h2>Entrar</h2>
-  <p class="hint">Elige tu nombre y escribe tu DNI con la letra en mayúscula.</p>
   <label for="selNombre">Nombre</label>
   <select id="selNombre"></select>
   <label for="inpPass">Contraseña (DNI)</label>
@@ -62,29 +61,28 @@ td:first-child{color:#566;width:44%}
 
   <div class="card">
     <h2>1. Vacaciones de 16 días</h2>
-    <p class="hint">Del <b>31 de mayo al 5 de octubre</b>. Empiezan en lunes y terminan en martes (2 semanas completas + 2 días). No pueden coincidir con otra persona de tu grupo.</p>
-    <label for="sel16">Primer día (lunes)</label>
     <select id="sel16"></select>
-    <div id="fin16" class="hint"></div>
+    <div id="co16"></div>
   </div>
 
   <div class="card">
-    <h2>2. Bloques de 8 días (los fija la empresa)</h2>
-    <p class="hint">Elige uno o los dos. Empiezan en lunes y terminan en lunes (8 días). No pueden coincidir con tus 16 días.</p>
-    <label for="selA">Periodo 11 enero – 26 abril</label>
+    <h2>2. Bloques de 8 días</h2>
+    <label for="selA">11 enero – 26 abril</label>
     <select id="selA"></select>
-    <label for="selB">Periodo 4 octubre – 29 noviembre</label>
+    <div id="coA"></div>
+    <label for="selB">4 octubre – 29 noviembre</label>
     <select id="selB"></select>
+    <div id="coB"></div>
   </div>
 
   <div class="card">
     <label class="chk"><input type="checkbox" id="chkEsp"> Petición especial</label>
     <div id="boxEsp" class="hide">
-      <p class="hint">Con petición especial puedes proponer tus dos bloques de 8 días en las fechas que quieras (sin limitarte a los periodos de arriba). Son propuestas: la empresa las confirma.</p>
-      <p class="hint"><b>La Semana Santa (22 a 28 de marzo) no se puede elegir.</b></p>
       <label for="e1">Bloque de 8 días · primer día</label><input type="date" id="e1" min="2027-01-01" max="2027-12-31">
+      <div id="co1"></div>
       <label for="e2">Segundo bloque de 8 días · primer día</label><input type="date" id="e2" min="2027-01-01" max="2027-12-31">
-      <label for="nota">Explica tu petición</label><textarea id="nota" rows="3" maxlength="400"></textarea></div>
+      <div id="co2"></div>
+      <label for="nota">Comentario</label><textarea id="nota" rows="3" maxlength="400"></textarea></div>
   </div>
 
   <div id="errForm" class="err hide"></div>
@@ -169,8 +167,9 @@ async function abrir(){
   $('chkEsp').checked=!!(mia&&mia.especial);$('nota').value=mia?.nota||'';$('e1').value=mia?.e1||'';$('e2').value=mia?.e2||'';$('boxEsp').classList.toggle('hide',!$('chkEsp').checked);
   if(cerrado){$('btnGuardar').disabled=true;$('btnGuardar').textContent='Planificación cerrada';$('errForm').textContent='La planificación está cerrada: ya no se pueden cambiar las solicitudes. La empresa fija las fechas.';$('errForm').classList.remove('hide')}
   else{$('btnGuardar').disabled=false;aEnviar()}
+  avisos();
   const p=$('previa');
-  if(mia){p.innerHTML='Ya tienes una solicitud enviada. Puedes cambiarla y volver a enviarla.'+resumen(mia);p.classList.remove('hide')}else p.classList.add('hide');
+  if(mia){p.innerHTML='<b>Solicitud enviada</b>'+resumen(mia);p.classList.remove('hide')}else p.classList.add('hide');
 }
 const resumen=m=>'<table>'+[['16 días',m.d16&&rango(r16(m.d16))],['8 días (ene–abr)',m.a8&&rango(r8(m.a8))],['8 días (oct–nov)',m.b8&&rango(r8(m.b8))],['Propuesta 8 días (1)',m.e1&&rango(r8(m.e1))],['Propuesta 8 días (2)',m.e2&&rango(r8(m.e2))],['Petición especial',m.especial?(m.nota||'Sí'):'']].filter(x=>x[1]).map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join('')+'</table>';
 const rango=r=>fmt(r[0])+' → '+fmt(r[1]);
@@ -183,13 +182,25 @@ function pintar16(sel){
     return `<option value="${s}" ${oc||lle?'disabled':''} ${s===sel?'selected':''}>${rango([a,b])}${oc?' · ocupado ('+oc.nombre.split(' ')[0]+')':lle?' · completo (2 personas)':''}</option>`}).join('');
   fin16();
 }
-function fin16(){const s=$('sel16').value;$('fin16').textContent=s?'Termina el '+fmt(suma(s,15))+'.':''}
+// avisa de quién más tiene días en el mismo periodo (cualquier grupo) para que hablen entre ellos
+function coin(id,ini,len){
+  const b=$(id);if(!ini||!yo){b.innerHTML='';return}
+  const fin=suma(ini,len-1),r=[];
+  for(const o of todas){if(o.id===yo.id)continue;
+    const ds=[...diasDe(o)].filter(d=>d>=ini&&d<=fin);if(ds.length)r.push({o,n:ds.length,mismo:norm(o.grupo)===norm(yo.g)})}
+  if(!r.length){b.innerHTML='';return}
+  r.sort((a,b)=>b.mismo-a.mismo||a.o.nombre.localeCompare(b.o.nombre,'es'));
+  b.innerHTML=`<div class="warn"><b>${r.length} ${r.length==1?'compañero coincide':'compañeros coinciden'} en estas fechas:</b><br>`+
+    r.map(x=>`${x.o.nombre} <span style="color:#666">(${x.o.grupo}${x.mismo?' · tu grupo':''}, ${x.n} ${x.n==1?'día':'días'})</span>`).join('<br>')+'</div>';
+}
+function fin16(){coin('co16',$('sel16').value,16)}
+function avisos(){fin16();coin('coA',$('selA').value,8);coin('coB',$('selB').value,8);coin('co1',$('chkEsp').checked&&$('e1').value,8);coin('co2',$('chkEsp').checked&&$('e2').value,8)}
 function pintar8(m){
   const mk=(P,sel)=>'<option value="">— ninguno —</option>'+P.map(s=>{const ss=enSS(s);return `<option value="${s}" ${ss?'disabled':''} ${s===sel&&!ss?'selected':''}>${rango(r8(s))}${ss?' · Semana Santa (no disponible)':''}</option>`}).join('');
   $('selA').innerHTML=mk(PA,m?.a8);$('selB').innerHTML=mk(PB,m?.b8);
 }
-$('sel16').onchange=fin16;
-$('chkEsp').onchange=()=>$('boxEsp').classList.toggle('hide',!$('chkEsp').checked);
+$('chkEsp').onchange=()=>{$('boxEsp').classList.toggle('hide',!$('chkEsp').checked);avisos()};
+['sel16','selA','selB','e1','e2'].forEach(i=>$(i).addEventListener('change',avisos));
 
 let enviado=false;
 const aEnviar=()=>{enviado=false;$('btnGuardar').textContent='Enviar solicitud'};
@@ -216,7 +227,7 @@ $('btnGuardar').onclick=async()=>{
     const fila={id:yo.id,nombre:yo.n,grupo:yo.g,d16,a8,b8,e1,e2,especial:esp,nota:esp?nota||null:null,actualizado:new Date().toISOString()};
     await guardar(fila);
     todas=await leerTodo();
-    ok.innerHTML=`<div style="font-size:18px;font-weight:700">¡Gracias, ${yo.n.split(' ')[0]}! ✔</div>Hemos recibido tu solicitud. La empresa revisará las fechas y te confirmará la planificación. Si quieres cambiar algo, puedes volver a entrar y enviarla otra vez mientras la planificación esté abierta.`+resumen(fila);ok.classList.remove('hide');ok.scrollIntoView({behavior:'smooth',block:'center'});
+    ok.innerHTML=`<div style="font-size:18px;font-weight:700">¡Gracias, ${yo.n.split(' ')[0]}! ✔</div>Hemos recibido tu solicitud.`+resumen(fila);ok.classList.remove('hide');ok.scrollIntoView({behavior:'smooth',block:'center'});
     $('previa').classList.add('hide');pintar16(d16);
     enviado=true;$('btnGuardar').textContent='Salir';
   }catch(x){fallo('No se pudo enviar. Inténtalo de nuevo ('+x.message+').')}
