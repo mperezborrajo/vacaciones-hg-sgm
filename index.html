@@ -193,6 +193,15 @@ function coin(id,ini,len){
   b.innerHTML=`<div class="warn"><b>${r.length} ${r.length==1?'compañero coincide':'compañeros coinciden'} en estas fechas:</b><br>`+
     r.map(x=>`${x.o.nombre} <span style="color:#666">(${x.o.grupo}${x.mismo?' · tu grupo':''}, ${x.n} ${x.n==1?'día':'días'})</span>`).join('<br>')+'</div>';
 }
+function quienCoincide(m){
+  const mios=diasDe(m),r=[];
+  for(const o of todas){if(o.id===m.id)continue;const n=[...diasDe(o)].filter(d=>mios.has(d)).length;if(n)r.push({o,n})}
+  r.sort((a,b)=>a.o.nombre.localeCompare(b.o.nombre,'es'));
+  const faltan=Math.max(0,U.length-todas.length);
+  return '<div style="margin-top:10px"><b>'+(r.length?`Coincides con ${r.length} ${r.length==1?'compañero':'compañeros'}:`:'Por ahora no hay coincidencias.')+'</b>'+
+    r.map(x=>`<div>${x.o.nombre} <span style="color:#666">(${x.o.grupo}, ${x.n} ${x.n==1?'día':'días'})</span></div>`).join('')+
+    `<div style="margin-top:8px">${faltan?`Faltan ${faltan} ${faltan==1?'persona':'personas'} por poner sus preferencias.`:'Todos han puesto sus preferencias.'}</div></div>`;
+}
 function fin16(){coin('co16',$('sel16').value,16)}
 function avisos(){fin16();coin('coA',$('selA').value,8);coin('coB',$('selB').value,8);coin('co1',$('chkEsp').checked&&$('e1').value,8);coin('co2',$('chkEsp').checked&&$('e2').value,8)}
 function pintar8(m){
@@ -227,7 +236,7 @@ $('btnGuardar').onclick=async()=>{
     const fila={id:yo.id,nombre:yo.n,grupo:yo.g,d16,a8,b8,e1,e2,especial:esp,nota:esp?nota||null:null,actualizado:new Date().toISOString()};
     await guardar(fila);
     todas=await leerTodo();
-    ok.innerHTML=`<div style="font-size:18px;font-weight:700">¡Gracias, ${yo.n.split(' ')[0]}! ✔</div>Hemos recibido tu solicitud.`+resumen(fila);ok.classList.remove('hide');ok.scrollIntoView({behavior:'smooth',block:'center'});
+    ok.innerHTML=`<div style="font-size:18px;font-weight:700">¡Gracias, ${yo.n.split(' ')[0]}! ✔</div>Hemos recibido tu solicitud.`+resumen(fila)+quienCoincide(fila);ok.classList.remove('hide');ok.scrollIntoView({behavior:'smooth',block:'center'});
     $('previa').classList.add('hide');pintar16(d16);
     enviado=true;$('btnGuardar').textContent='Salir';
   }catch(x){fallo('No se pudo enviar. Inténtalo de nuevo ('+x.message+').')}
