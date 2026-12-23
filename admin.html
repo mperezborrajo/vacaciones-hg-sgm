@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planificación de vacaciones · Admin</title>
+<style>
+:root{--v:#2e7d32;--vo:#1b5e20;--g:#f3f5f3;--b:#d5dbd5;--r:#c62828;--t:#1d2a1d;--az:#1976d2}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.35 system-ui,Segoe UI,Arial,sans-serif;background:var(--g);color:var(--t)}
+header{background:#fff;border-bottom:3px solid var(--v);padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{height:30px}header h1{font-size:17px;margin:0;flex:1}
+main{padding:12px}
+.card{background:#fff;border:1px solid var(--b);border-radius:10px;padding:12px;margin-bottom:12px;max-width:520px}
+input,select,textarea{font:inherit;padding:8px;border:1px solid var(--b);border-radius:6px;width:100%}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:9px 14px;background:var(--v);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--vo);border:1px solid var(--v)}
+button.rojo{background:var(--r)}
+.hide{display:none!important}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:6px 0 10px;align-items:center}
+.sq{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--r);margin-right:4px}
+.wrap{overflow:auto;background:#fff;border:1px solid var(--b);border-radius:8px;max-height:78vh}
+table{border-collapse:separate;border-spacing:0;font-size:12px}
+th,td{padding:0;border-bottom:1px solid #eceeec;border-right:1px solid #f1f3f1}
+thead th{position:sticky;top:0;background:#fff;z-index:3;font-weight:600;height:46px}
+th.mes{border-left:2px solid #9aa}
+.nom{position:sticky;left:0;background:#fff;z-index:2;min-width:210px;max-width:210px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-right:2px solid #9aa}
+thead .nom{z-index:4}
+tr.gr td{background:#e8efe8;font-weight:700;padding:3px 8px;position:sticky;left:0}
+.sem{width:30px;min-width:30px;height:26px;position:relative;text-align:center}
+.sem .d{display:flex;height:100%}
+.sem .d i{flex:1;display:block}
+.sem .p{position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--r);border:1px solid #fff;z-index:1}
+.c16{background:#43a047}.c8{background:var(--az)}.cx{background:#ef6c00}
+tfoot td{position:sticky;bottom:0;background:#fff;z-index:3;text-align:center;font-weight:700;height:28px;border-top:2px solid #9aa}
+tfoot .nom{z-index:5}
+td.mal{background:var(--r)!important;color:#fff}
+.rot{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;padding:2px 0;height:44px;display:block;margin:auto}
+.estado{padding:8px 12px;border-radius:8px;margin:0 0 10px;font-weight:600}
+.estado.ab{background:#e8f5e9;color:var(--vo)}.estado.ce{background:#fff3e0;color:#8a4b00}
+.mod{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.mod .card{margin:0;width:100%;max-width:440px;max-height:92vh;overflow:auto}
+label{display:block;font-weight:600;margin:8px 0 3px}
+ul{margin:4px 0;padding-left:18px}
+.warn{color:var(--r);font-weight:600}
+</style>
+</head>
+<body>
+<header><img src="logo_hg.png" alt="HG"><img src="logo_sgm.png" alt="SGM"><h1>Planificación de vacaciones <span id="anioT"></span> · Admin</h1><a href="index.html">Formulario</a></header>
+<main>
+<div id="vLogin" class="card"><b>Clave de administración</b><br><br><input id="clave" type="password"><br><br><button id="btnEntrar">Entrar</button><div id="errL" class="warn"></div></div>
+
+<div id="vAdmin" class="hide">
+  <div id="estado" class="estado"></div>
+  <div class="leyenda">
+    <span><i class="sq c16"></i>16 días</span><span><i class="sq c8"></i>8 días</span><span><i class="sq cx"></i>16 y 8 solapados</span>
+    <span><i class="dot"></i>coincide con alguien del mismo grupo</span><span><b style="color:var(--r)">Rojo abajo</b> = más de 2 personas con la semana completa</span>
+    <button class="sec" id="btnCierre"></button>
+  </div>
+  <div class="wrap"><table id="tabla"></table></div>
+  <div class="card" style="margin-top:12px;max-width:none">
+    <b>Avisos</b><ul id="avisos"></ul>
+    <b>Sin solicitud todavía</b><ul id="pend"></ul>
+    <b>Peticiones especiales</b><ul id="esp"></ul>
+  </div>
+</div>
+</main>
+
+<div id="modal" class="mod hide"><div class="card">
+  <b id="mNom"></b> <span id="mGr"></span>
+  <label>16 días (lunes de inicio)</label><select id="m16"></select>
+  <label>8 días · periodo enero–abril</label><select id="mA"></select>
+  <label>8 días · periodo octubre–noviembre</label><select id="mB"></select>
+  <label>Propuesta especial · 8 días (1)</label><select id="mE1"></select>
+  <label>Propuesta especial · 8 días (2)</label><select id="mE2"></select>
+  <label>Petición especial</label><textarea id="mNota" rows="2"></textarea>
+  <div id="mAviso" class="warn"></div><br>
+  <div style="display:flex;gap:8px"><button id="mOk">Guardar</button><button class="sec" id="mNo">Cancelar</button><button class="sec rojo" style="color:#fff;margin-left:auto" id="mDel">Quitar</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script src="usuarios.js"></script>
+<script>
+const C=window.VAC_CONFIG,ANIO=C.ANIO,U=window.USUARIOS,$=id=>document.getElementById(id);
+const nube=!!(C.SUPABASE_URL&&C.SUPABASE_CLAVE),TABLA='vacaciones_solicitudes';
+$('anioT').textContent=ANIO;
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+const d2s=d=>d.toISOString().slice(0,10),s2d=s=>new Date(s+'T00:00:00Z');
+const suma=(s,n)=>{const d=s2d(s);d.setUTCDate(d.getUTCDate()+n);return d2s(d)};
+const fmt=s=>{const d=s2d(s);return DIA[d.getUTCDay()]+' '+d.getUTCDate()+' '+MES[d.getUTCMonth()]};
+const lunes=(ini,fin)=>{const r=[];let s=ini;while(s2d(s).getUTCDay()!==1)s=suma(s,1);for(;s<=fin;s=suma(s,7))r.push(s);return r};
+const norm=g=>g.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const pbkdf2=async(pw,sal)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(sal),iterations:300000},k,256);
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const H=nube?{apikey:C.SUPABASE_CLAVE,Authorization:'Bearer '+C.SUPABASE_CLAVE,'Content-Type':'application/json'}:null;
+async function leerTodo(){if(!nube)return JSON.parse(localStorage.getItem('vac_'+ANIO)||'[]');const r=await fetch(`${C.SUPABASE_URL}/rest/v1/${TABLA}?select=*`,{headers:H});if(!r.ok)throw new Error('lectura '+r.status);return r.json()}
+async function guardar(f){if(!nube){const t=(await leerTodo()).filter(x=>x.id!==f.id);t.push(f);localStorage.setItem('vac_'+ANIO,JSON.stringify(t));return}
+  const r=await fetch(`${C.SUPABASE_URL}/rest/v1/${TABLA}`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates'},body:JSON.stringify(f)});if(!r.ok)throw new Error('escritura '+r.status)}
+async function borrar(id){if(!nube){localStorage.setItem('vac_'+ANIO,JSON.stringify((await leerTodo()).filter(x=>x.id!==id)));return}
+  const r=await fetch(`${C.SUPABASE_URL}/rest/v1/${TABLA}?id=eq.${encodeURIComponent(id)}`,{method:'DELETE',headers:H});if(!r.ok)throw new Error('borrado '+r.status)}
+
+const SEMANAS=lunes(`${ANIO}-01-01`,`${ANIO}-12-31`);
+let filas=[],cierre=false;
+let PERS=[];
+// el id de cada persona es la huella de su DNI (u.h); la usan igual el formulario y esta pantalla
+const idDe=u=>u.i;
+function dias(m){const o={};if(m.d16)for(let i=0;i<16;i++)o[suma(m.d16,i)]='16';
+  for(const k of ['a8','b8','e1','e2'])if(m[k])for(let i=0;i<8;i++){const d=suma(m[k],i);o[d]=o[d]?'x':'8'}return o}
+
+function pintar(){
+  const datos=filas.filter(f=>f.id!=='_cierre');cierre=!!filas.find(f=>f.id==='_cierre');
+  const por={};datos.forEach(f=>por[f.id]=f);
+  PERS=[...U].map(u=>({...u,id:idDe(u),m:por[idDe(u)]||null,dd:null})).sort((a,b)=>norm(a.g).localeCompare(norm(b.g))||a.n.localeCompare(b.n,'es'));
+  PERS.forEach(p=>p.dd=p.m?dias(p.m):{});
+  // quien tiene cada día, por grupo
+  const own={};PERS.forEach(p=>Object.keys(p.dd).forEach(d=>{const k=norm(p.g)+'|'+d;(own[k]=own[k]||[]).push(p)}));
+  const avisos=[],cnt=SEMANAS.map(()=>0);
+  let h='<thead><tr><th class="nom">Persona</th>';
+  SEMANAS.forEach((s,i)=>{const d=s2d(s);h+=`<th class="sem ${d.getUTCDate()<=7?'mes':''}" title="Semana del ${fmt(s)}"><span class="rot">${d.getUTCDate()} ${MES[d.getUTCMonth()]}</span></th>`});
+  h+='</tr></thead><tbody>';let g0='';
+  PERS.forEach(p=>{
+    if(norm(p.g)!==g0){g0=norm(p.g);h+=`<tr class="gr"><td colspan="${SEMANAS.length+1}">${p.g}</td></tr>`}
+    h+=`<tr><td class="nom" data-id="${p.id}" title="Pulsa para ${p.m?'mover':'añadir'}">${p.n}${p.m?'':' <small>(sin solicitud)</small>'}</td>`;
+    SEMANAS.forEach((s,wi)=>{
+      let seg='',n=0,coin=[];
+      for(let i=0;i<7;i++){const d=suma(s,i),t=p.dd[d];n+=t?1:0;
+        seg+=`<i class="${t?(t==='16'?'c16':t==='8'?'c8':'cx'):''}"></i>`;
+        const otros=(own[norm(p.g)+'|'+d]||[]).filter(q=>q!==p);if(t&&otros.length)otros.forEach(q=>{if(!coin.includes(q.n))coin.push(q.n)})}
+      if(n===7)cnt[wi]++;
+      h+=`<td class="sem" ${n?`title="${n} días${coin.length?' · coincide con '+coin.join(', '):''}"`:''}><div class="d">${seg}</div>${coin.length?'<span class="p"></span>':''}</td>`;
+      if(coin.length)coin.forEach(c=>{const a=[p.n,c].sort().join(' y ')+` (${p.g}, semana del ${fmt(s)})`;if(!avisos.includes(a))avisos.push(a)})});
+    h+='</tr>'});
+  h+='</tbody><tfoot><tr><td class="nom">Semanas completas (máx. 2)</td>'+cnt.map(c=>`<td class="${c>2?'mal':''}">${c||''}</td>`).join('')+'</tr></tfoot>';
+  $('tabla').innerHTML=h;
+  const av=avisos.map(a=>'Mismo grupo coincide: '+a);
+  cnt.forEach((c,i)=>{if(c>2)av.push(`Semana del ${fmt(SEMANAS[i])}: ${c} personas con la semana completa (máximo 2)`)});
+  $('avisos').innerHTML=av.length?av.map(a=>`<li class="warn">${a}</li>`).join(''):'<li>Sin conflictos.</li>';
+  $('pend').innerHTML=PERS.filter(p=>!p.m).map(p=>`<li>${p.n} (${p.g})</li>`).join('')||'<li>Todos han enviado.</li>';
+  $('esp').innerHTML=PERS.filter(p=>p.m&&p.m.especial).map(p=>`<li><b>${p.n}</b>: ${[p.m.e1,p.m.e2].filter(Boolean).map(s=>fmt(s)+' → '+fmt(suma(s,7))).join(' y ')} ${p.m.nota||''}</li>`).join('')||'<li>Ninguna.</li>';
+  $('estado').className='estado '+(cierre?'ce':'ab');
+  $('estado').textContent=cierre?'Planificación CERRADA: los empleados ya no pueden cambiar sus solicitudes.':'Planificación abierta: los empleados pueden enviar y cambiar solicitudes.';
+  $('btnCierre').textContent=cierre?'Reabrir planificación':'Cerrar planificación';
+  document.querySelectorAll('td.nom[data-id]').forEach(td=>td.onclick=()=>abrir(td.dataset.id));
+}
+async function recargar(){filas=await leerTodo();pintar()}
+
+/* ---- ventana de mover ---- */
+let cur=null;
+function opts(sel,inicios,vacio){return (vacio?'<option value="">— ninguno —</option>':'')+inicios.map(s=>`<option value="${s}" ${s===sel?'selected':''}>${fmt(s)}</option>`).join('')}
+function abrir(id){
+  cur=PERS.find(p=>p.id===id);const m=cur.m||{};
+  $('mNom').textContent=cur.n;$('mGr').textContent='· '+cur.g;
+  const M=SEMANAS;$('m16').innerHTML=opts(m.d16,M,true);$('mA').innerHTML=opts(m.a8,M,true);$('mB').innerHTML=opts(m.b8,M,true);
+  // las propuestas pueden ser cualquier día: se añade la fecha pedida si no es lunes
+  const oe=s=>'<option value="">— ninguna —</option>'+(s&&!M.includes(s)?`<option value="${s}" selected>${fmt(s)}</option>`:'')+M.map(x=>`<option value="${x}" ${x===s?'selected':''}>${fmt(x)}</option>`).join('');
+  $('mE1').innerHTML=oe(m.e1);$('mE2').innerHTML=oe(m.e2);
+  $('mNota').value=m.nota||'';$('mAviso').textContent='';$('mDel').classList.toggle('hide',!cur.m);$('modal').classList.remove('hide');
+}
+$('mNo').onclick=()=>$('modal').classList.add('hide');
+$('mOk').onclick=async()=>{
+  const d16=$('m16').value;if(!d16){$('mAviso').textContent='Falta el inicio de los 16 días.';return}
+  const nota=$('mNota').value.trim();
+  await guardar({id:cur.id,nombre:cur.n,grupo:cur.g,d16,a8:$('mA').value||null,b8:$('mB').value||null,e1:$('mE1').value||null,e2:$('mE2').value||null,especial:!!(nota||$('mE1').value||$('mE2').value),nota:nota||null,actualizado:new Date().toISOString()});
+  $('modal').classList.add('hide');await recargar()};
+$('mDel').onclick=async()=>{if(confirm('¿Quitar la solicitud de '+cur.n+'?')){await borrar(cur.id);$('modal').classList.add('hide');await recargar()}};
+$('btnCierre').onclick=async()=>{
+  if(cierre){await borrar('_cierre')}
+  else{if(!confirm('¿Cerrar la planificación? Los empleados ya no podrán cambiar sus solicitudes.'))return;
+    await guardar({id:'_cierre',nombre:'cierre',grupo:'-',d16:`${ANIO}-01-01`,a8:null,b8:null,especial:false,nota:null,actualizado:new Date().toISOString()})}
+  await recargar()};
+
+$('btnEntrar').onclick=async()=>{
+  $('errL').textContent='Comprobando…';
+  if(await pbkdf2($('clave').value,'hgsgm-vac-admin')!==C.ADMIN_HUELLA){$('errL').textContent='Clave incorrecta.';return}
+  $('errL').textContent='';
+  try{await recargar();$('vLogin').classList.add('hide');$('vAdmin').classList.remove('hide')}catch(e){$('errL').textContent='No se pudo leer: '+e.message}};
+$('clave').onkeydown=e=>{if(e.key==='Enter')$('btnEntrar').click()};
+</script>
+</body>
+</html>
