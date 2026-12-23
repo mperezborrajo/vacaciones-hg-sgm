@@ -119,14 +119,18 @@ function dias(m){const o={};if(m.d16)for(let i=0;i<16;i++)o[suma(m.d16,i)]='16';
   for(const k of ['a8','b8','e1','e2'])if(m[k])for(let i=0;i<8;i++){const d=suma(m[k],i);o[d]=o[d]?'x':'8'}return o}
 
 // bloques para coincidencias y avisos: Oficina+Finanzas juntos, Camión aparte, el resto juntos
-const BLQ=g=>{g=norm(g);return (g==='oficina'||g==='oficinas'||g==='finanzas')?'Oficinas y Finanzas':g.startsWith('camion')?'Camión':'Resto'};
+const BLQ=g=>{g=norm(g);return (g==='oficina'||g==='oficinas'||g==='finanzas')?'Oficinas y Finanzas':g.startsWith('camion')?'Camión':g.startsWith('carga')?'Carga':'Resto'};
+// en Oficinas y Finanzas solo cuentan estas parejas; Miguel Pérez con Ángela (de Mesa) también
+const PARES=[['Miguel Pérez','Angela'],['Noelia','Sara'],['Noelia','Jennifer']];
+const esPar=(p,q)=>PARES.some(([a,b])=>(p.n.startsWith(a)&&q.n.startsWith(b))||(q.n.startsWith(a)&&p.n.startsWith(b)));
+const conf=(p,q)=>{const bp=BLQ(p.g),bq=BLQ(q.g);if(esPar(p,q))return true;return bp===bq&&bp!=='Oficinas y Finanzas'};
 function pintar(){
   const datos=filas.filter(f=>f.id!=='_cierre');cierre=!!filas.find(f=>f.id==='_cierre');
   const por={};datos.forEach(f=>por[f.id]=f);
   PERS=[...U].map(u=>({...u,id:idDe(u),m:por[idDe(u)]||null,dd:null})).sort((a,b)=>norm(a.g).localeCompare(norm(b.g))||a.n.localeCompare(b.n,'es'));
   PERS.forEach(p=>p.dd=p.m?dias(p.m):{});
   // quien tiene cada día, por grupo
-  const own={};PERS.forEach(p=>Object.keys(p.dd).forEach(d=>{const k=BLQ(p.g)+'|'+d;(own[k]=own[k]||[]).push(p)}));
+  const own={};PERS.forEach(p=>Object.keys(p.dd).forEach(d=>{const k=d;(own[k]=own[k]||[]).push(p)}));
   const avisos=[],cnt=SEMANAS.map(()=>0);
   let h='<thead><tr><th class="nom">Persona</th>';
   SEMANAS.forEach((s,i)=>{const d=s2d(s),ss=s===`${ANIO}-03-22`;h+=`<th class="sem ${d.getUTCDate()<=7?'mes':''}" ${ss?'style="background:#fde2e2"':''} title="Semana del ${fmt(s)}${ss?' · SEMANA SANTA (bloqueada para empleados)':''}"><span class="rot">${d.getUTCDate()} ${MES[d.getUTCMonth()]}</span></th>`});
@@ -138,17 +142,17 @@ function pintar(){
       let seg='',n=0,coin=[];
       for(let i=0;i<7;i++){const d=suma(s,i),t=p.dd[d];n+=t?1:0;
         seg+=`<i class="${t?(t==='16'?'c16':t==='8'?'c8':'cx'):''}"></i>`;
-        const otros=(own[BLQ(p.g)+'|'+d]||[]).filter(q=>q!==p);if(t&&otros.length)otros.forEach(q=>{if(!coin.includes(q.n))coin.push(q.n)})}
+        const otros=(own[d]||[]).filter(q=>q!==p&&conf(p,q));if(t&&otros.length)otros.forEach(q=>{if(!coin.includes(q.n))coin.push(q.n)})}
       if(n===7)cnt[wi]++;
       h+=`<td class="sem" ${n?`title="${n} días${coin.length?' · coincide con '+coin.join(', '):''}"`:''}><div class="d">${seg}</div>${coin.length?'<span class="p"></span>':''}</td>`;
-      if(coin.length)coin.forEach(c=>{const a=[p.n,c].sort().join(' y ')+` (semana del ${fmt(s)})`,b=BLQ(p.g);if(!avisos.some(x=>x.a===a&&x.b===b))avisos.push({a,b})})});
+      if(coin.length)coin.forEach(c=>{const a=[p.n,c].sort().join(' y ')+` (semana del ${fmt(s)})`,b=(BLQ(p.g)==='Oficinas y Finanzas'||esPar(p,PERS.find(z=>z.n===c)))?'Oficinas y Finanzas':BLQ(p.g);if(!avisos.some(x=>x.a===a&&x.b===b))avisos.push({a,b})})});
     h+='</tr>'});
   h+='</tbody><tfoot><tr><td class="nom">Semanas completas (máx. 2)</td>'+cnt.map(c=>`<td class="${c>2?'mal':''}">${c||''}</td>`).join('')+'</tr></tfoot>';
   $('tabla').innerHTML=h;
   const gs={};PERS.forEach(p=>{const g=gs[norm(p.g)]=gs[norm(p.g)]||{n:p.g,t:0,s:0};g.t++;if(p.m)g.s++});
   const box=(n,s,t,c)=>`<div class="${c||''}">${n}<b>${s} de ${t}</b><span class="bar"><i style="width:${t?100*s/t:0}%"></i></span></div>`;
   $('prog').innerHTML=box('TOTAL',PERS.filter(p=>p.m).length,PERS.length,'tot')+Object.values(gs).map(g=>box(g.n,g.s,g.t)).join('');
-  const av=['Oficinas y Finanzas','Camión','Resto'].map(b=>[b,avisos.filter(x=>x.b===b).map(x=>x.a)]);
+  const av=['Carga','Oficinas y Finanzas','Camión','Resto'].map(b=>[b,avisos.filter(x=>x.b===b).map(x=>x.a)]);
   av.push(['Más de 2 con la semana completa',cnt.map((c,i)=>c>2?`Semana del ${fmt(SEMANAS[i])}: ${c} personas`:'').filter(Boolean)]);
   $('avisos').innerHTML=av.map(([b,l])=>`<li style="list-style:none;margin-left:-20px"><b>${b}</b></li>`+(l.length?l.map(a=>`<li class="warn">${a}</li>`).join(''):'<li>Sin conflictos.</li>')).join('');
   $('pend').innerHTML=PERS.filter(p=>!p.m).map(p=>`<li>${p.n} (${p.g})</li>`).join('')||'<li>Todos han enviado.</li>';
