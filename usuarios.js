@@ -1,0 +1,27 @@
+// Usuarios (creados por la empresa). i = identificador; h = huella PBKDF2-SHA256 (300000 vueltas, sal 'hgsgm-vac|nombre') del DNI. El DNI no se guarda.
+window.USUARIOS=[
+  {n:'Rosa Maria Belenda Garcia',g:'Giro',i:'uae6c664b030ebc00ca09',h:'e880533794031444cf6d9621e1786bf35931b8f4cc0651f4fe6f64ceb522bc35'},
+  {n:'Diego Castro Ferron',g:'Carga',i:'uc09a94e2c1ea637ce9ca',h:'10e032a7a33d2ab610b30f4dfbd865ff92f744778b9870bfabbb044c70619a74'},
+  {n:'Miguel Salgado Blanco',g:'Oficina',i:'uf7bdd7c87c4b0820bb21',h:'628b304ec44ae56d19681d1a43de667fc297005859c3f2249569530769d0ebe8'},
+  {n:'Noelia Gonzalez Estevez',g:'Oficina',i:'u52af5354a134564a268a',h:'ab1fb43e628b1d42183636c9cb6ddf9304bbd7ca41d4ee245dd7c66ba996b10d'},
+  {n:'Jennifer Lopez Teixeira',g:'Oficina',i:'u5825c3337a2b6b44ba48',h:'fd29436fc27e92557600be6dee9f72478b16b79bb15985d099b0db1c9200f133'},
+  {n:'Maria Luisa Prieto Perez',g:'Giro',i:'u8761e8a335dcd4fffb99',h:'8ec9632fb9594433bd0498a4e839d4dcd912242e601df930d8336fb1773d5476'},
+  {n:'Angela Julissa Nuñez',g:'Mesa',i:'u8505cb5e3027b3695d3a',h:'1d05e11f19310b7d03285890283220d9886a69cc8748abb0f24869e26b53250e'},
+  {n:'Aureliana Valentina Lorenzo Salazar',g:'Giro',i:'ud134ea0ea3a43350e69f',h:'5c2c3e0c063c10d337d15b95d62ebe8f619d04ce6b9ee806c2a6acf19c518160'},
+  {n:'Adrian Enrique Salcedo Valenzuela',g:'Carga',i:'ufc5aae4d8de925b28199',h:'4c7868c972d66c6797dafd93f5c917572a8674b28d3e280b614dc526fb6250fc'},
+  {n:'Maria Teresa Gomez Lopez',g:'Mesa',i:'u9fd70f81a153ac284334',h:'ad3ddebf377f2e8180f169e8bb1299cf626869fe3712daf0888af5c923f8b400'},
+  {n:'Diego Rivero Fernandez',g:'Carga',i:'u9565e1df0aeadb44c6a5',h:'2d8ad0d8e3054c7d04fa79678953c99f4f74a6f8721e864c9a5e904a6234911e'},
+  {n:'Sara Marcos Ibañez',g:'Oficina',i:'u72ae687cd83ce0ba98d0',h:'5a75a17b95ce0b4cf6a684d32c27808257c4514f55599d252d28aa1461a0c9b3'},
+  {n:'Misael Alesander Romero Valdez',g:'Carga',i:'u3b624684e5d674763354',h:'7870c9910850e700c6ce90abb09a9bcecb3f160cea401329418071fe76512d7b'},
+  {n:'Sidy Traore',g:'Mesa',i:'u5212a2e8a13bee7b6eaa',h:'78b382f1a21d6abfa39bd1a03abf0607e203a5c9c252db630e8e8964896536e1'},
+  {n:'Yolanda Gonzalez Alvarez',g:'Finanzas',i:'u532bf7d0799ced99ce64',h:'e3f7ac3bfc0d0d3afd4dc56e4e6d8ba14364a3e23ac67daeb4afada7b3c5d6b7'},
+  {n:'Tatiana Marquez Marinho',g:'Mesa',i:'u7660e08163ebb35f178e',h:'fdf99a5539ead3b3002fd2ed316b7826296496244a1420ea459574c314bf21fe'},
+  {n:'Antonio Jose Fernandez Cabaña',g:'Tarde',i:'ufa3e8c8eb2c16e3a7904',h:'1dcf54043a79a7c60428d1f4a762976dacf7c13d99e21af274b4134b4648a13a'},
+  {n:'Siham Aziam',g:'Tarde',i:'uac81157d980f8a329223',h:'666cc27379eb65833bcccfe58ad8c129993d58b931c5c9524fa4c934c74a2480'},
+  {n:'Paula Rodriguez Barrio',g:'Comodín',i:'ubd0f57e32dad0ef0003a',h:'619c73faa70ad43c56d80a4af9bd518c06c75bf13faeed746a92e8632f255cd7'},
+  {n:'Cristina Campos Feijoo',g:'Tarde',i:'ub2cbb39d707123a8c8e2',h:'9791a5e5e014636963e62332846c58369b090f2f003a5a018520e58cdc5e27e5'},
+  {n:'Alejandra Perez Rodriguez',g:'Finanzas',i:'u4d38920e11474d1fa0fb',h:'75f8dcabd3c8830cc34fe48fa24ad7fbade5a7d64f97da77392a459635f30987'},
+  {n:'Lidia Rodriguez Diaz',g:'Finanzas',i:'u71e3b5d9f0cf1c2c6c9c',h:'30f8a26fe03d6b80a3ace20690aec9b953907ed9cad2dff0222f47006274d73f'},
+  {n:'Paulo Jorge Pereira Bragança',g:'Camión',i:'u70aea7d232651b09d5e5',h:'0496d5972c348017b92f3f7943004c87f08cea9ca992570db6973c93ad03fec2'},
+  {n:'Luis Miguel Amorim Alves',g:'Camión',i:'u0c64f2acc7882e83eab9',h:'819242ed259f2d0305bbbcf9296c4737bde6f824dce40eda01e09e58763b5f58'}
+];
