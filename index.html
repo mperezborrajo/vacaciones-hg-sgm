@@ -206,7 +206,7 @@ $('btnGuardar').onclick=async()=>{
     const fila={id:yo.id,nombre:yo.n,grupo:yo.g,d16,a8,b8,e1,e2,especial:esp,nota:esp?nota||null:null,actualizado:new Date().toISOString()};
     await guardar(fila);
     todas=await leerTodo();
-    ok.innerHTML='Solicitud enviada ✔'+resumen(fila);ok.classList.remove('hide');ok.scrollIntoView({behavior:'smooth',block:'center'});
+    ok.innerHTML=`<div style="font-size:18px;font-weight:700">¡Gracias, ${yo.n.split(' ')[0]}! ✔</div>Hemos recibido tu solicitud. La empresa revisará las fechas y te confirmará la planificación. Si quieres cambiar algo, puedes volver a entrar y enviarla otra vez mientras la planificación esté abierta.`+resumen(fila);ok.classList.remove('hide');ok.scrollIntoView({behavior:'smooth',block:'center'});
     $('previa').classList.add('hide');pintar16(d16);
   }catch(x){fallo('No se pudo enviar. Inténtalo de nuevo ('+x.message+').')}
 };
