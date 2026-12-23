@@ -64,6 +64,7 @@ ul{margin:4px 0;padding-left:18px}
     <span><i class="sq c16"></i>16 días</span><span><i class="sq c8"></i>8 días</span><span><i class="sq cx"></i>16 y 8 solapados</span>
     <span><i class="dot"></i>coincide con alguien del mismo grupo</span><span><b style="color:var(--r)">Rojo abajo</b> = más de 2 personas con la semana completa</span>
     <button class="sec" id="btnCierre"></button>
+    <button class="sec" id="btnCsv">Descargar Excel (CSV)</button>
   </div>
   <div class="wrap"><table id="tabla"></table></div>
   <div class="card" style="margin-top:12px;max-width:none">
@@ -176,6 +177,12 @@ $('mOk').onclick=async()=>{
   await guardar({id:cur.id,nombre:cur.n,grupo:cur.g,d16,a8:$('mA').value||null,b8:$('mB').value||null,e1:$('mE1').value||null,e2:$('mE2').value||null,especial:!!(nota||$('mE1').value||$('mE2').value),nota:nota||null,actualizado:new Date().toISOString()});
   $('modal').classList.add('hide');await recargar()};
 $('mDel').onclick=async()=>{if(confirm('¿Quitar la solicitud de '+cur.n+'?')){await borrar(cur.id);$('modal').classList.add('hide');await recargar()}};
+$('btnCsv').onclick=()=>{
+  const f=s=>s?s:'',fin=(s,n)=>s?suma(s,n):'',q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const L=[['Nombre','Grupo','16 dias inicio','16 dias fin','8 dias (ene-abr) inicio','fin','8 dias (oct-nov) inicio','fin','Propuesta 1 inicio','fin','Propuesta 2 inicio','fin','Peticion especial','Enviada']];
+  PERS.forEach(p=>{const m=p.m||{};L.push([p.n,p.g,f(m.d16),fin(m.d16,15),f(m.a8),fin(m.a8,7),f(m.b8),fin(m.b8,7),f(m.e1),fin(m.e1,7),f(m.e2),fin(m.e2,7),m.nota||'',p.m?'Si':'No'])});
+  const blob=new Blob(['﻿'+L.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vacaciones_'+ANIO+'.csv';a.click()};
 $('btnCierre').onclick=async()=>{
   if(cierre){await borrar('_cierre')}
   else{if(!confirm('¿Cerrar la planificación? Los empleados ya no podrán cambiar sus solicitudes.'))return;
