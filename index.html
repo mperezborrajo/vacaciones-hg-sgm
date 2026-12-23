@@ -76,6 +76,7 @@ td:first-child{color:#566;width:44%}
     <label class="chk"><input type="checkbox" id="chkEsp"> Petición especial</label>
     <div id="boxEsp" class="hide">
       <p class="hint">Con petición especial puedes proponer tus dos bloques de 8 días en las fechas que quieras (sin limitarte a los periodos de arriba). Son propuestas: la empresa las confirma.</p>
+      <p class="hint"><b>La Semana Santa (22 a 28 de marzo) no se puede elegir.</b></p>
       <label for="e1">Bloque de 8 días · primer día</label><input type="date" id="e1" min="2027-01-01" max="2027-12-31">
       <label for="e2">Segundo bloque de 8 días · primer día</label><input type="date" id="e2" min="2027-01-01" max="2027-12-31">
       <label for="nota">Explica tu petición</label><textarea id="nota" rows="3" maxlength="400"></textarea></div>
@@ -103,6 +104,9 @@ const fmt=s=>{const d=s2d(s);return DIA[d.getUTCDay()]+' '+d.getUTCDate()+' '+ME
 const lunes=(ini,fin)=>{const r=[];let s=ini;while(s2d(s).getUTCDay()!==1)s=suma(s,1);for(;s<=fin;s=suma(s,7))r.push(s);return r};
 const solapa=(a1,a2,b1,b2)=>a1<=b2&&b1<=a2;
 const P16=lunes(`${ANIO}-05-31`,suma(`${ANIO}-10-05`,-15));     // último inicio: 20 sep (acaba mar 5 oct)
+// Semana Santa 2027 (lunes 22 a domingo 28 de marzo): bloqueada, no se puede elegir ningún día de esa semana
+const SS=[`${ANIO}-03-22`,`${ANIO}-03-28`];
+const enSS=s=>solapa(s,suma(s,7),SS[0],SS[1]);
 const PA=lunes(`${ANIO}-01-11`,suma(`${ANIO}-04-26`,-7));        // 8 días: acaba como mucho el 26 abril
 const PB=lunes(`${ANIO}-10-04`,suma(`${ANIO}-11-29`,-7));        // acaba como mucho el 29 nov
 const r16=s=>[s,suma(s,15)], r8=s=>[s,suma(s,7)];
@@ -176,7 +180,7 @@ function pintar16(sel){
 }
 function fin16(){const s=$('sel16').value;$('fin16').textContent=s?'Termina el '+fmt(suma(s,15))+'.':''}
 function pintar8(m){
-  const mk=(P,sel)=>'<option value="">— ninguno —</option>'+P.map(s=>`<option value="${s}" ${s===sel?'selected':''}>${rango(r8(s))}</option>`).join('');
+  const mk=(P,sel)=>'<option value="">— ninguno —</option>'+P.map(s=>{const ss=enSS(s);return `<option value="${s}" ${ss?'disabled':''} ${s===sel&&!ss?'selected':''}>${rango(r8(s))}${ss?' · Semana Santa (no disponible)':''}</option>`}).join('');
   $('selA').innerHTML=mk(PA,m?.a8);$('selB').innerHTML=mk(PB,m?.b8);
 }
 $('sel16').onchange=fin16;
@@ -192,6 +196,7 @@ $('btnGuardar').onclick=async()=>{
   if(esp&&!nota&&!e1&&!e2)return fallo('Indica las fechas o escribe tu petición especial, o desmarca la casilla.');
   if(e1&&e2&&solapa(e1,suma(e1,7),e2,suma(e2,7)))return fallo('Tus dos bloques de 8 días de la petición especial coinciden entre sí.');
   const [x1,x2]=r16(d16);
+  for(const s of [a8,b8,e1,e2].filter(Boolean))if(enSS(s))return fallo('La Semana Santa (22 a 28 de marzo) no se puede elegir.');
   for(const s of [a8,b8,e1,e2].filter(Boolean)){const [y1,y2]=r8(s);if(solapa(x1,x2,y1,y2))return fallo(`El bloque de 8 días que empieza el ${fmt(s)} coincide con tus 16 días.`)}
   try{
     todas=await leerTodo(); // comprobar de nuevo por si alguien acaba de elegir
