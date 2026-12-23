@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solicitud de vacaciones · HG / SGM</title>
+<style>
+:root{--v:#2e7d32;--vo:#1b5e20;--g:#f3f5f3;--b:#d5dbd5;--r:#c62828;--a:#ef6c00;--t:#1d2a1d}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,Segoe UI,Arial,sans-serif;background:var(--g);color:var(--t)}
+header{background:#fff;border-bottom:3px solid var(--v);padding:10px 14px;display:flex;align-items:center;gap:12px}
+header img{height:34px}
+header h1{font-size:18px;margin:0;flex:1}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 4px;color:var(--vo)}
+.hint{font-size:13px;color:#566;margin:0 0 10px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+select,input,textarea{width:100%;font:inherit;padding:11px;border:1px solid var(--b);border-radius:8px;background:#fff}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:13px 16px;background:var(--v);color:#fff;width:100%;cursor:pointer}
+button.sec{background:#fff;color:var(--vo);border:1px solid var(--v)}
+button:disabled{opacity:.5}
+.err{background:#fdecea;color:var(--r);border:1px solid #f5c6c2;padding:10px;border-radius:8px;margin:10px 0}
+.ok{background:#e8f5e9;color:var(--vo);border:1px solid #b7dcb9;padding:10px;border-radius:8px;margin:10px 0}
+.warn{background:#fff3e0;color:#8a4b00;border:1px solid #ffd9a0;padding:10px;border-radius:8px;margin:10px 0;font-size:14px}
+.row{display:flex;gap:8px;align-items:center}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600}
+.chk input{width:22px;height:22px;margin:0}
+.who{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px}
+.who a{color:var(--vo);cursor:pointer;text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 4px;border-bottom:1px solid var(--b)}
+td:first-child{color:#566;width:44%}
+.hide{display:none}
+.modo{font-size:12px;color:#889;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header><img src="logo_hg.png" alt="HG"><img src="logo_sgm.png" alt="SGM"><h1>Solicitud de vacaciones <span id="anioT"></span></h1></header>
+<main>
+
+<section id="vLogin" class="card">
+  <h2>Entrar</h2>
+  <p class="hint">Elige tu nombre y escribe tu DNI con la letra en mayúscula.</p>
+  <label for="selNombre">Nombre</label>
+  <select id="selNombre"></select>
+  <label for="inpPass">Contraseña (DNI)</label>
+  <input id="inpPass" type="password" autocomplete="off" autocapitalize="characters" placeholder="12345678A">
+  <div id="errLogin" class="err hide"></div>
+  <div style="height:12px"></div>
+  <button id="btnEntrar">Entrar</button>
+</section>
+
+<section id="vForm" class="hide">
+  <div class="who"><span>Hola, <b id="quien"></b> · grupo <b id="grupoT"></b></span><a id="salir">Salir</a></div>
+  <div id="previa" class="ok hide"></div>
+
+  <div class="card">
+    <h2>1. Vacaciones de 16 días</h2>
+    <p class="hint">Del <b>31 de mayo al 5 de octubre</b>. Empiezan en lunes y terminan en martes (2 semanas completas + 2 días). No pueden coincidir con otra persona de tu grupo.</p>
+    <label for="sel16">Primer día (lunes)</label>
+    <select id="sel16"></select>
+    <div id="fin16" class="hint"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Bloques de 8 días (los fija la empresa)</h2>
+    <p class="hint">Elige uno o los dos. Empiezan en lunes y terminan en lunes (8 días). No pueden coincidir con tus 16 días.</p>
+    <label for="selA">Periodo 11 enero – 26 abril</label>
+    <select id="selA"></select>
+    <label for="selB">Periodo 4 octubre – 29 noviembre</label>
+    <select id="selB"></select>
+  </div>
+
+  <div class="card">
+    <label class="chk"><input type="checkbox" id="chkEsp"> Petición especial</label>
+    <div id="boxEsp" class="hide">
+      <p class="hint">Con petición especial puedes proponer tus dos bloques de 8 días en las fechas que quieras (sin limitarte a los periodos de arriba). Son propuestas: la empresa las confirma.</p>
+      <label for="e1">Bloque de 8 días · primer día</label><input type="date" id="e1" min="2027-01-01" max="2027-12-31">
+      <label for="e2">Segundo bloque de 8 días · primer día</label><input type="date" id="e2" min="2027-01-01" max="2027-12-31">
+      <label for="nota">Explica tu petición</label><textarea id="nota" rows="3" maxlength="400"></textarea></div>
+  </div>
+
+  <div id="errForm" class="err hide"></div>
+  <div id="okForm" class="ok hide"></div>
+  <button id="btnGuardar">Enviar solicitud</button>
+  <div class="modo" id="modo"></div>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script src="usuarios.js"></script>
+<script>
+const C=window.VAC_CONFIG, ANIO=C.ANIO, U=window.USUARIOS, $=id=>document.getElementById(id);
+const nube=!!(C.SUPABASE_URL&&C.SUPABASE_CLAVE), TABLA='vacaciones_solicitudes';
+$('anioT').textContent=ANIO; $('modo').textContent=nube?'':'Modo prueba: las solicitudes se guardan solo en este navegador.';
+
+/* ---------- fechas (todo en UTC, formato AAAA-MM-DD) ---------- */
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+const d2s=d=>d.toISOString().slice(0,10), s2d=s=>new Date(s+'T00:00:00Z');
+const suma=(s,n)=>{const d=s2d(s);d.setUTCDate(d.getUTCDate()+n);return d2s(d)};
+const fmt=s=>{const d=s2d(s);return DIA[d.getUTCDay()]+' '+d.getUTCDate()+' '+MES[d.getUTCMonth()]};
+const lunes=(ini,fin)=>{const r=[];let s=ini;while(s2d(s).getUTCDay()!==1)s=suma(s,1);for(;s<=fin;s=suma(s,7))r.push(s);return r};
+const solapa=(a1,a2,b1,b2)=>a1<=b2&&b1<=a2;
+const P16=lunes(`${ANIO}-05-31`,suma(`${ANIO}-10-05`,-15));     // último inicio: 20 sep (acaba mar 5 oct)
+const PA=lunes(`${ANIO}-01-11`,suma(`${ANIO}-04-26`,-7));        // 8 días: acaba como mucho el 26 abril
+const PB=lunes(`${ANIO}-10-04`,suma(`${ANIO}-11-29`,-7));        // acaba como mucho el 29 nov
+const r16=s=>[s,suma(s,15)], r8=s=>[s,suma(s,7)];
+const norm=g=>g.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+
+/* ---------- almacenamiento ---------- */
+const pbkdf2=async(pw,sal)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(sal),iterations:300000},k,256);
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const H=nube?{apikey:C.SUPABASE_CLAVE,Authorization:'Bearer '+C.SUPABASE_CLAVE,'Content-Type':'application/json'}:null;
+let cerrado=false;
+async function leerTodo(){
+  let a;
+  if(!nube) a=JSON.parse(localStorage.getItem('vac_'+ANIO)||'[]');
+  else{const r=await fetch(`${C.SUPABASE_URL}/rest/v1/${TABLA}?select=*`,{headers:H}); if(!r.ok)throw new Error('lectura '+r.status); a=await r.json();}
+  cerrado=a.some(x=>x.id==='_cierre'); return a.filter(x=>x.id!=='_cierre');
+}
+// máximo 2 personas con la misma semana completa (lunes a domingo); varios días sueltos no cuentan
+const diasDe=m=>{const s=new Set();if(m.d16)for(let i=0;i<16;i++)s.add(suma(m.d16,i));for(const k of ['a8','b8','e1','e2'])if(m[k])for(let i=0;i<8;i++)s.add(suma(m[k],i));return s};
+const semLlena=(m,l)=>{const d=diasDe(m);for(let i=0;i<7;i++)if(!d.has(suma(l,i)))return false;return true};
+const llenas=l=>todas.filter(x=>x.id!==yo.id&&semLlena(x,l)).length;
+const sem16=s=>[s,suma(s,7)];
+async function guardar(fila){
+  if(!nube){const t=await leerTodo().then(a=>a.filter(x=>x.id!==fila.id));t.push(fila);localStorage.setItem('vac_'+ANIO,JSON.stringify(t));return}
+  const r=await fetch(`${C.SUPABASE_URL}/rest/v1/${TABLA}`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates'},body:JSON.stringify(fila)});
+  if(!r.ok)throw new Error('escritura '+r.status);
+}
+
+/* ---------- entrada ---------- */
+const ord=[...U].sort((a,b)=>a.n.localeCompare(b.n,'es'));
+$('selNombre').innerHTML='<option value="">— elige tu nombre —</option>'+ord.map((u,i)=>`<option value="${i}">${u.n}</option>`).join('');
+let yo=null,todas=[];
+$('btnEntrar').onclick=async()=>{
+  const e=$('errLogin');e.classList.add('hide');
+  const u=ord[$('selNombre').value], pass=$('inpPass').value.trim().toUpperCase();
+  if(!u||!pass){e.textContent='Elige tu nombre y escribe tu DNI.';e.classList.remove('hide');return}
+  e.textContent='Comprobando…';e.classList.remove('hide');
+  const h=await pbkdf2(pass,'hgsgm-vac|'+u.n);
+  if(h!==u.h){e.textContent='El DNI no corresponde a ese nombre.';return}
+  e.classList.add('hide');
+  yo={...u,id:u.i}; $('inpPass').value='';
+  try{await abrir()}catch(x){e.textContent='No se pudieron leer las solicitudes. Revisa la conexión.';e.classList.remove('hide')}
+};
+$('inpPass').onkeydown=e=>{if(e.key==='Enter')$('btnEntrar').click()};
+$('salir').onclick=()=>{yo=null;$('vForm').classList.add('hide');$('vLogin').classList.remove('hide')};
+
+async function abrir(){
+  todas=await leerTodo();
+  $('vLogin').classList.add('hide');$('vForm').classList.remove('hide');
+  $('quien').textContent=yo.n;$('grupoT').textContent=yo.g;
+  ['errForm','okForm'].forEach(i=>$(i).classList.add('hide'));
+  const mia=todas.find(x=>x.id===yo.id);
+  pintar16(mia?mia.d16:'');pintar8(mia);
+  $('chkEsp').checked=!!(mia&&mia.especial);$('nota').value=mia?.nota||'';$('e1').value=mia?.e1||'';$('e2').value=mia?.e2||'';$('boxEsp').classList.toggle('hide',!$('chkEsp').checked);
+  if(cerrado){$('btnGuardar').disabled=true;$('btnGuardar').textContent='Planificación cerrada';$('errForm').textContent='La planificación está cerrada: ya no se pueden cambiar las solicitudes. La empresa fija las fechas.';$('errForm').classList.remove('hide')}
+  else{$('btnGuardar').disabled=false;$('btnGuardar').textContent='Enviar solicitud'}
+  const p=$('previa');
+  if(mia){p.innerHTML='Ya tienes una solicitud enviada. Puedes cambiarla y volver a enviarla.'+resumen(mia);p.classList.remove('hide')}else p.classList.add('hide');
+}
+const resumen=m=>'<table>'+[['16 días',m.d16&&rango(r16(m.d16))],['8 días (ene–abr)',m.a8&&rango(r8(m.a8))],['8 días (oct–nov)',m.b8&&rango(r8(m.b8))],['Propuesta 8 días (1)',m.e1&&rango(r8(m.e1))],['Propuesta 8 días (2)',m.e2&&rango(r8(m.e2))],['Petición especial',m.especial?(m.nota||'Sí'):'']].filter(x=>x[1]).map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join('')+'</table>';
+const rango=r=>fmt(r[0])+' → '+fmt(r[1]);
+
+function companeros(){return todas.filter(x=>x.id!==yo.id&&norm(x.grupo)===norm(yo.g))}
+function pintar16(sel){
+  const otros=companeros();
+  $('sel16').innerHTML='<option value="">— elige —</option>'+P16.map(s=>{
+    const [a,b]=r16(s),oc=otros.find(o=>solapa(a,b,o.d16,suma(o.d16,15))),lle=!oc&&sem16(s).some(l=>llenas(l)>=2);
+    return `<option value="${s}" ${oc||lle?'disabled':''} ${s===sel?'selected':''}>${rango([a,b])}${oc?' · ocupado ('+oc.nombre.split(' ')[0]+')':lle?' · completo (2 personas)':''}</option>`}).join('');
+  fin16();
+}
+function fin16(){const s=$('sel16').value;$('fin16').textContent=s?'Termina el '+fmt(suma(s,15))+'.':''}
+function pintar8(m){
+  const mk=(P,sel)=>'<option value="">— ninguno —</option>'+P.map(s=>`<option value="${s}" ${s===sel?'selected':''}>${rango(r8(s))}</option>`).join('');
+  $('selA').innerHTML=mk(PA,m?.a8);$('selB').innerHTML=mk(PB,m?.b8);
+}
+$('sel16').onchange=fin16;
+$('chkEsp').onchange=()=>$('boxEsp').classList.toggle('hide',!$('chkEsp').checked);
+
+$('btnGuardar').onclick=async()=>{
+  const e=$('errForm'),ok=$('okForm');e.classList.add('hide');ok.classList.add('hide');
+  const d16=$('sel16').value,a8=$('selA').value||null,b8=$('selB').value||null,esp=$('chkEsp').checked,nota=$('nota').value.trim();
+  const fallo=m=>{e.textContent=m;e.classList.remove('hide');e.scrollIntoView({behavior:'smooth',block:'center'})};
+  if(!d16)return fallo('Elige el primer día de tus vacaciones de 16 días.');
+  const e1=esp&&$('e1').value||null,e2=esp&&$('e2').value||null;
+  if(!a8&&!b8&&!e1&&!e2)return fallo('Elige al menos un bloque de 8 días (o los dos).');
+  if(esp&&!nota&&!e1&&!e2)return fallo('Indica las fechas o escribe tu petición especial, o desmarca la casilla.');
+  if(e1&&e2&&solapa(e1,suma(e1,7),e2,suma(e2,7)))return fallo('Tus dos bloques de 8 días de la petición especial coinciden entre sí.');
+  const [x1,x2]=r16(d16);
+  for(const s of [a8,b8,e1,e2].filter(Boolean)){const [y1,y2]=r8(s);if(solapa(x1,x2,y1,y2))return fallo(`El bloque de 8 días que empieza el ${fmt(s)} coincide con tus 16 días.`)}
+  try{
+    todas=await leerTodo(); // comprobar de nuevo por si alguien acaba de elegir
+    const oc=companeros().find(o=>solapa(x1,x2,o.d16,suma(o.d16,15)));
+    if(sem16(d16).some(l=>llenas(l)>=2)){pintar16('');return fallo('Esa semana ya la tienen completa 2 personas (el máximo). Elige otra.')}
+    if(oc){pintar16('');return fallo(`Esas fechas acaban de ser ocupadas por ${oc.nombre} (tu grupo). Elige otras.`)}
+    const fila={id:yo.id,nombre:yo.n,grupo:yo.g,d16,a8,b8,e1,e2,especial:esp,nota:esp?nota||null:null,actualizado:new Date().toISOString()};
+    await guardar(fila);
+    todas=await leerTodo();
+    ok.innerHTML='Solicitud enviada ✔'+resumen(fila);ok.classList.remove('hide');ok.scrollIntoView({behavior:'smooth',block:'center'});
+    $('previa').classList.add('hide');pintar16(d16);
+  }catch(x){fallo('No se pudo enviar. Inténtalo de nuevo ('+x.message+').')}
+};
+</script>
+</body>
+</html>
