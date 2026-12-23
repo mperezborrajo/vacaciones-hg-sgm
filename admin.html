@@ -119,7 +119,7 @@ function pintar(){
   const own={};PERS.forEach(p=>Object.keys(p.dd).forEach(d=>{const k=norm(p.g)+'|'+d;(own[k]=own[k]||[]).push(p)}));
   const avisos=[],cnt=SEMANAS.map(()=>0);
   let h='<thead><tr><th class="nom">Persona</th>';
-  SEMANAS.forEach((s,i)=>{const d=s2d(s);h+=`<th class="sem ${d.getUTCDate()<=7?'mes':''}" title="Semana del ${fmt(s)}"><span class="rot">${d.getUTCDate()} ${MES[d.getUTCMonth()]}</span></th>`});
+  SEMANAS.forEach((s,i)=>{const d=s2d(s),ss=s===`${ANIO}-03-22`;h+=`<th class="sem ${d.getUTCDate()<=7?'mes':''}" ${ss?'style="background:#fde2e2"':''} title="Semana del ${fmt(s)}${ss?' · SEMANA SANTA (bloqueada para empleados)':''}"><span class="rot">${d.getUTCDate()} ${MES[d.getUTCMonth()]}</span></th>`});
   h+='</tr></thead><tbody>';let g0='';
   PERS.forEach(p=>{
     if(norm(p.g)!==g0){g0=norm(p.g);h+=`<tr class="gr"><td colspan="${SEMANAS.length+1}">${p.g}</td></tr>`}
