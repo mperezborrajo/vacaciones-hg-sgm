@@ -183,7 +183,7 @@ function pintar16(sel){
   const otros=companeros();
   $('sel16').innerHTML='<option value="">— elige —</option>'+P16.map(s=>{
     const [a,b]=r16(s),oc=cargaOc(s,16)||otros.find(o=>solapa(a,b,o.d16,suma(o.d16,15))),lle=!oc&&sem16(s).some(l=>llenas(l)>=2);
-    return `<option value="${s}" ${oc||lle?'disabled':''} ${s===sel?'selected':''}>${rango([a,b])}${oc?' · ocupado ('+oc.nombre.split(' ')[0]+')':lle?' · completo (2 personas)':''}</option>`}).join('');
+    return `<option value="${s}" ${s===sel?'selected':''}>${rango([a,b])}${oc?' · coincide ('+oc.nombre.split(' ')[0]+')':lle?' · ya hay 2 personas':''}</option>`}).join('');
   fin16();
 }
 // avisa de quién más tiene días en el mismo periodo (cualquier grupo) para que hablen entre ellos
@@ -209,7 +209,7 @@ function quienCoincide(m){
 function fin16(){coin('co16',$('sel16').value,16)}
 function avisos(){fin16();coin('coA',$('selA').value,8);coin('coB',$('selB').value,8);coin('co1',$('chkEsp').checked&&$('e1').value,8);coin('co2',$('chkEsp').checked&&$('e2').value,8)}
 function pintar8(m){
-  const mk=(P,sel)=>'<option value="">— ninguno —</option>'+P.map(s=>{const ss=enSS(s),oc=cargaOc(s,8),no=ss||oc;return `<option value="${s}" ${no?'disabled':''} ${s===sel&&!no?'selected':''}>${rango(r8(s))}${ss?' · Semana Santa (no disponible)':oc?' · ocupado ('+oc.nombre.split(' ')[0]+')':''}</option>`}).join('');
+  const mk=(P,sel)=>'<option value="">— ninguno —</option>'+P.map(s=>{const ss=enSS(s),oc=cargaOc(s,8);return `<option value="${s}" ${ss?'disabled':''} ${s===sel&&!ss?'selected':''}>${rango(r8(s))}${ss?' · Semana Santa (no disponible)':oc?' · coincide ('+oc.nombre.split(' ')[0]+')':''}</option>`}).join('');
   $('selA').innerHTML=mk(PA,m?.a8);$('selB').innerHTML=mk(PB,m?.b8);
 }
 $('chkEsp').onchange=()=>{$('boxEsp').classList.toggle('hide',!$('chkEsp').checked);avisos()};
@@ -234,10 +234,6 @@ $('btnGuardar').onclick=async()=>{
   for(const s of [a8,b8,e1,e2].filter(Boolean)){const [y1,y2]=r8(s);if(solapa(x1,x2,y1,y2))return fallo(`El bloque de 8 días que empieza el ${fmt(s)} coincide con tus 16 días.`)}
   try{
     todas=await leerTodo(); // comprobar de nuevo por si alguien acaba de elegir
-    for(const [s,l] of [[d16,16],...[a8,b8,e1,e2].filter(Boolean).map(s=>[s,8])]){const c=cargaOc(s,l);if(c){pintar16('');return fallo(`Las fechas que empiezan el ${fmt(s)} coinciden con ${c.nombre} (Carga). Elige otras.`)}}
-    const oc=companeros().find(o=>solapa(x1,x2,o.d16,suma(o.d16,15)));
-    if(sem16(d16).some(l=>llenas(l)>=2)){pintar16('');return fallo('Esa semana ya la tienen completa 2 personas (el máximo). Elige otra.')}
-    if(oc){pintar16('');return fallo(`Esas fechas acaban de ser ocupadas por ${oc.nombre} (tu grupo). Elige otras.`)}
     const fila={id:yo.id,nombre:yo.n,grupo:yo.g,d16,a8,b8,e1,e2,especial:esp,nota:esp?nota||null:null,actualizado:new Date().toISOString()};
     await guardar(fila);
     todas=await leerTodo();
