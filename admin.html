@@ -123,7 +123,7 @@ const BLQ=g=>{g=norm(g);return (g==='oficina'||g==='oficinas'||g==='finanzas')?'
 // en Oficinas y Finanzas solo cuentan estas parejas; Miguel Pérez con Ángela (de Mesa) también
 const PARES=[['Miguel Pérez','Angela'],['Noelia','Sara'],['Noelia','Jennifer']];
 const esPar=(p,q)=>PARES.some(([a,b])=>(p.n.startsWith(a)&&q.n.startsWith(b))||(q.n.startsWith(a)&&p.n.startsWith(b)));
-const conf=(p,q)=>{const bp=BLQ(p.g),bq=BLQ(q.g);if(esPar(p,q))return true;return bp===bq&&bp!=='Oficinas y Finanzas'};
+const conf=(p,q)=>{const bp=BLQ(p.g),bq=BLQ(q.g);if(esPar(p,q)||(norm(p.g)==='finanzas'&&norm(q.g)==='finanzas'))return true;return bp===bq&&bp!=='Oficinas y Finanzas'};
 function pintar(){
   const datos=filas.filter(f=>f.id!=='_cierre');cierre=!!filas.find(f=>f.id==='_cierre');
   const por={};datos.forEach(f=>por[f.id]=f);
