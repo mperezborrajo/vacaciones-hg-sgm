@@ -18,7 +18,7 @@ window.USUARIOS=[
   {n:'Tatiana Marquez Marinho',g:'Mesa',i:'u7660e08163ebb35f178e',h:'fdf99a5539ead3b3002fd2ed316b7826296496244a1420ea459574c314bf21fe'},
   {n:'Antonio Jose Fernandez Cabaña',g:'Carga',i:'ufa3e8c8eb2c16e3a7904',h:'1dcf54043a79a7c60428d1f4a762976dacf7c13d99e21af274b4134b4648a13a'},
   {n:'Siham Aziam',g:'Tarde',i:'uac81157d980f8a329223',h:'666cc27379eb65833bcccfe58ad8c129993d58b931c5c9524fa4c934c74a2480'},
-  {n:'Paula Rodriguez Barrio',g:'Comodín',i:'ubd0f57e32dad0ef0003a',h:'619c73faa70ad43c56d80a4af9bd518c06c75bf13faeed746a92e8632f255cd7'},
+  {n:'Paula Rodriguez Barrio',g:'Comodín',i:'ubd0f57e32dad0ef0003a',h:'f8b2fff264a6d817678f51dc372d0b42a2cc19ec12d0249bd1faa42f917700b3'},
   {n:'Cristina Campos Feijoo',g:'Tarde',i:'ub2cbb39d707123a8c8e2',h:'6e60a150e3b5588e7ed929d3a1579b671f128aa92959966060c36eda22c7b0c0'},
   {n:'Alejandra Perez Rodriguez',g:'Finanzas',i:'u4d38920e11474d1fa0fb',h:'75f8dcabd3c8830cc34fe48fa24ad7fbade5a7d64f97da77392a459635f30987'},
   {n:'Lidia Rodriguez Diaz',g:'Finanzas',i:'u71e3b5d9f0cf1c2c6c9c',h:'30f8a26fe03d6b80a3ace20690aec9b953907ed9cad2dff0222f47006274d73f'},
